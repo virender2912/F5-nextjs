@@ -16,7 +16,7 @@ export const signUpDefaultValues= {
 };
   
 export const shippingAddressDefaultValues = {
-    fullName: 'Amit',
+    fullName: 'Virender',
     streetAddress: 'Ghraoh',
     city: 'Dharamsala, Kangra',
     postalCode: '176215',

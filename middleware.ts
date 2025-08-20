@@ -1,4 +1,71 @@
-// middleware.ts (in root)
+// // middleware.ts (in root)
+
+// import { NextResponse } from "next/server";
+// import type { NextRequest } from "next/server";
+// import { getToken } from "next-auth/jwt";
+
+// export async function middleware(request: NextRequest) {
+//   const response = NextResponse.next();
+
+//   // Set sessionCartId if missing
+//   const sessionCartId = request.cookies.get("sessionCartId")?.value;
+//   if (!sessionCartId) {
+//     const newId = crypto.randomUUID();
+//     response.cookies.set("sessionCartId", newId, {
+//       path: "/", // make sure it's accessible app-wide
+//       maxAge: 60 * 60 * 24 * 30, // 30 days
+//     });
+//   }
+
+//   // Protect these routes (require login)
+//   const protectedPaths = [
+//     "/shipping-address",
+//     "/payment-method",
+//     "/place-order",
+//     "/profile",
+//     "/user",
+//     "/order",
+//     "/admin",
+//   ];
+//   const pathname = request.nextUrl.pathname;
+//   const isProtected = protectedPaths.some((path) =>
+//     pathname.startsWith(path)
+//   );
+
+//   if (isProtected) {
+
+
+// const token =
+//   (await getToken({
+//     req: request,
+//     secret: process.env.NEXTAUTH_SECRET,
+//     cookieName: '__Secure-authjs.session-token',
+//   })) ||
+//   (await getToken({
+//     req: request,
+//     secret: process.env.NEXTAUTH_SECRET,
+//     cookieName: 'next-auth.session-token',
+//   }));
+
+
+//     console.log("🔑 TOKEN FROM MIDDLEWARE:", process.env.NEXTAUTH_SECRET);
+
+
+//     if (!token) {
+//       const signInUrl = new URL("/sign-in", request.url);
+//       return NextResponse.redirect(signInUrl);
+//     }
+//   }
+ 
+//   return response;
+// }
+
+// export const config = {
+//   matcher: [
+//     "/((?!_next|api|favicon.ico|assets|static).*)",
+//   ],
+// };
+
 
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
@@ -8,16 +75,13 @@ export async function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
   // Set sessionCartId if missing
-  const sessionCartId = request.cookies.get("sessionCartId")?.value;
-  if (!sessionCartId) {
-    const newId = crypto.randomUUID();
-    response.cookies.set("sessionCartId", newId, {
-      path: "/", // make sure it's accessible app-wide
-      maxAge: 60 * 60 * 24 * 30, // 30 days
+  if (!request.cookies.get("sessionCartId")?.value) {
+    response.cookies.set("sessionCartId", crypto.randomUUID(), {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
     });
   }
 
-  // Protect these routes (require login)
   const protectedPaths = [
     "/shipping-address",
     "/payment-method",
@@ -27,38 +91,18 @@ export async function middleware(request: NextRequest) {
     "/order",
     "/admin",
   ];
+
   const pathname = request.nextUrl.pathname;
-  const isProtected = protectedPaths.some((path) =>
-    pathname.startsWith(path)
-  );
+  const isProtected = protectedPaths.some((path) => pathname.startsWith(path));
 
   if (isProtected) {
-
-
-const token =
-  (await getToken({
-    req: request,
-    secret: process.env.NEXTAUTH_SECRET,
-    cookieName: '__Secure-authjs.session-token',
-  })) ||
-  (await getToken({
-    req: request,
-    secret: process.env.NEXTAUTH_SECRET,
-    cookieName: 'next-auth.session-token',
-  }));
-
-
-
-
-    
- 
-
-    console.log("🔑 TOKEN FROM MIDDLEWARE:", process.env.NEXTAUTH_SECRET);
-
+    const token = await getToken({
+      req: request,
+      secret: process.env.NEXTAUTH_SECRET,
+    });
 
     if (!token) {
-      const signInUrl = new URL("/sign-in", request.url);
-      return NextResponse.redirect(signInUrl);
+      return NextResponse.redirect(new URL("/sign-in", request.url));
     }
   }
 
